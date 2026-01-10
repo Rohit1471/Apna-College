@@ -13,7 +13,7 @@ const ProblemRow = ({ problem }) => {
 
     // Optimistic UI update, usually update Context user state too, but simpler here
     try {
-      await axios.put('http://localhost:5000/api/problems/progress', {
+      await axios.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/problems/progress`, {
         problemId: problem._id,
         isCompleted: newStatus
       });
