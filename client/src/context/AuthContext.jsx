@@ -6,15 +6,27 @@ export const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('token'));
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['x-auth-token'] = token;
-    } else {
-      delete axios.defaults.headers.common['x-auth-token'];
-    }
-  }, [token]);
+    const loadUser = async () => {
+      const savedToken = localStorage.getItem('token');
+      if (savedToken) {
+        setToken(savedToken);
+        axios.defaults.headers.common['x-auth-token'] = savedToken;
+        try {
+          const res = await axios.get(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/auth/profile`);
+          setUser(res.data);
+        } catch (err) {
+          localStorage.removeItem('token');
+          setToken(null);
+          setUser(null);
+        }
+      }
+      setLoading(false);
+    };
+    loadUser();
+  }, []);
 
   const login = async (email, password) => {
     try {
@@ -46,8 +58,17 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateProblemStatus = (problemId, isCompleted) => {
+    if (!user) return;
+    const updatedCompletedProblems = isCompleted
+      ? [...user.completedProblems, problemId]
+      : user.completedProblems.filter(id => id !== problemId);
+
+    setUser({ ...user, completedProblems: updatedCompletedProblems });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading }}>
+    <AuthContext.Provider value={{ user, token, login, register, logout, loading, updateProblemStatus }}>
       {children}
     </AuthContext.Provider>
   );

@@ -4,14 +4,15 @@ import axios from 'axios';
 import { FaYoutube, FaFileAlt, FaCode } from 'react-icons/fa';
 
 const ProblemRow = ({ problem }) => {
-  const { user } = useContext(AuthContext);
+  const { user, updateProblemStatus } = useContext(AuthContext);
   const [isChecked, setIsChecked] = useState(user.completedProblems.includes(problem._id));
 
   const handleCheck = async () => {
     const newStatus = !isChecked;
     setIsChecked(newStatus);
+    updateProblemStatus(problem._id, newStatus);
 
-    // Optimistic UI update, usually update Context user state too, but simpler here
+    // Optimistic UI update
     try {
       await axios.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/problems/progress`, {
         problemId: problem._id,
