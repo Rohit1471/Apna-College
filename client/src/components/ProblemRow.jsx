@@ -1,29 +1,27 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import axios from 'axios';
 import { FaYoutube, FaFileAlt, FaCode } from 'react-icons/fa';
 
 const ProblemRow = ({ problem }) => {
   const { user, updateProblemStatus } = useContext(AuthContext);
-  const [isChecked, setIsChecked] = useState(user.completedProblems.includes(problem._id));
+  const isChecked = user.completedProblems?.includes(problem._id);
 
   const handleCheck = async () => {
     const newStatus = !isChecked;
-    setIsChecked(newStatus);
+
+    // Update context immediately (Optimistic UI)
     updateProblemStatus(problem._id, newStatus);
 
-    // Optimistic UI update
     try {
       await axios.put(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/problems/progress`, {
         problemId: problem._id,
         isCompleted: newStatus
       });
-      // Reload page or update context to sync global progress bar? 
-      // In a real app, update context. For this practical, a full reload or context method is better.
-      // We'll leave as is for row state, global bar updates on refresh. to fix this, we need a refreshUser function in context.
     } catch (err) {
       console.error(err);
-      setIsChecked(!newStatus); // Revert on error
+      // Revert in context if API call fails
+      updateProblemStatus(problem._id, !newStatus);
     }
   };
 

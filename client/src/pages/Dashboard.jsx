@@ -34,15 +34,15 @@ const Dashboard = () => {
       }
     };
 
-    if (user) {
+    if (user && problems.length === 0) {
       fetchProblems();
     }
-  }, [user]);
+  }, [user, problems.length]);
 
   if (loading || !user) return <div className="text-center mt-10">Loading...</div>;
 
   const totalProblems = problems.length;
-  const completedCount = user.completedProblems ? user.completedProblems.length : 0;
+  const completedCount = problems.filter(p => user.completedProblems?.includes(p._id)).length;
   const progressPercentage = totalProblems === 0 ? 0 : Math.round((completedCount / totalProblems) * 100);
 
   return (
@@ -52,7 +52,7 @@ const Dashboard = () => {
         <div className="w-full bg-gray-200 rounded-full h-4">
           <div
             className="bg-primary h-4 rounded-full transition-all duration-500"
-            style={{ width: `${progressPercentage}%` }}
+            style={{ width: `${Math.min(progressPercentage, 100)}%` }}
           ></div>
         </div>
         <div className="mt-2 text-right text-sm text-gray-600">

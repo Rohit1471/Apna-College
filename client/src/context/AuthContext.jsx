@@ -60,11 +60,14 @@ export const AuthProvider = ({ children }) => {
 
   const updateProblemStatus = (problemId, isCompleted) => {
     if (!user) return;
-    const updatedCompletedProblems = isCompleted
-      ? [...user.completedProblems, problemId]
-      : user.completedProblems.filter(id => id !== problemId);
 
-    setUser({ ...user, completedProblems: updatedCompletedProblems });
+    setUser(prevUser => {
+      const updatedCompletedProblems = isCompleted
+        ? [...new Set([...(prevUser.completedProblems || []), problemId])]
+        : (prevUser.completedProblems || []).filter(id => id !== problemId);
+
+      return { ...prevUser, completedProblems: updatedCompletedProblems };
+    });
   };
 
   return (
