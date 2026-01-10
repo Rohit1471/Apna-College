@@ -20,7 +20,10 @@ services:
       - mongo
 
   client:
-    build: ./client
+    build:
+      context: ./client
+      args:
+        - VITE_API_URL=http://98.88.25.197:5000
     ports:
       - "5173:80"
     depends_on:
